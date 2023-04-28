@@ -1,0 +1,61 @@
+kakao developers
+
+- rest api -
+Representational State Transfer API
+
+HTTP URI(Uniform Resource Identifier)를 통해 
+자원(Resource)을 명시하고,
+HTTP Method(POST, GET, PUT, DELETE 등)을 통해
+해당 자원(URI)에 대한 CRUD Operation을 적용
+
+
+- AJAX 기본 구성 -
+$.ajax({
+	type : "post" , "get" ,
+	url : "요청할 URL" ,
+	data : { 서버로 전송할 데이터 } ,
+	async : false or true (동기/비동기 선택),
+	success : { 응답시 처리 } ,
+	error : function(xhr, status, error){ 오류 처리 },
+	complete : function(data,textStatus){ 작업 완료 후 처리 },
+})
+
+$("#id값").append, text, html
+
+
+
+- JSON -
+key/value 쌍으로 이루어진 데이터 객체를 전달하기 위해 인간이
+읽을 수 있는 텍스트를 사용하는 개방형 표준 데이터 형식.
+비동기 브라우저/서버 통신(Ajax)을 위해 XML을 대체하는 데이터 전송
+형식 중 하나
+
+기본 자료형
+숫자 / 문자열 / 배열[] / 객체{}
+
+"members":[
+	{ "name":"hong" , "age":"22" },
+	{ "name":"son" , "age":"30" },
+	{ "name":"kim" , "age":"28" },
+]
+
+
+
+
+================================
+
+String jsonInfo = request.getParameter("jsonInfo");
+		
+JSONParser jsonParser = new JSONParser();
+JSONObject jsonObject;
+try {
+	jsonObject = (JSONObject) jsonParser.parse(jsonInfo);
+	System.out.println(jsonObject.get("name"));
+	System.out.println(jsonObject.get("age"));
+	System.out.println(jsonObject.get("gender"));
+	System.out.println(jsonObject.get("nickname"));
+			
+} catch (ParseException e) {
+	// TODO Auto-generated catch block
+	e.printStackTrace();
+}
