@@ -1,0 +1,70 @@
+* request, response 는 encoding 세팅을 utf-8 로 해야한다.
+
+resp.setContentType("text/html;charset=UTF-8");
+req.setCharacterEncoding("utf-8");
+========================================
+* 화면에 글을 쓰려면 PrintWriter 객체를 사용한다.
+
+PrintWriter pw = resp.getWriter();
+========================================
+request.getParameterValues();
+checkbox처럼 동일 이름을 가진 값을 배열로 받음
+
+request.getParameter("name");
+해당 name의 값을 받아옴
+
+request.setAttribute("보낼 이름",보낼 객체);
+다른 jsp에 공유하기 위한 객체를 request에 저장
+========================================
+RequestDispatcher rd =
+	request.getRequestDispatcher("보낼 jsp 경로");
+rd.forward(request, response);
+
+RequestDispatcher
+	- request의 데이터를 전달하는 객체
+데이터 저장 - 보낼 객체 생성 - 보내기
+
+request, response 를 공유하기 때문에 서블릿 주소 그대로
+========================================
+response.sendRedirect("xml 에 적힌 java 파일 경로");
+	- jsp 파일에서 servlet 으로 돌아감
+
+request, response 를 공유하지 않고 해당 페이지 호출
+========================================
+화면 전환하는데 값을 공유할 때는 RequestDispatcher
+화면 전환만 필요하다면 sendRedirect
+========================================
+단일 검색을 할 때는 id=? 의 값이 들어간 걸 찾는다.
+ps = conn.prepareStatement("select * from member where id=?");
+ps.setString(1, memberId);
+rs = ps.executeQuery();
+if( rs.next() ){    }
+========================================
+데이터 저장 영역
+request < session < application
+request - 디스패쳐 하면 끝(일회성으로 뿌려줄 때)
+session - 브라우저 끄기 전까지 유지(로그인 유지)
+application - 서버 종료될 때까지
+========================================
+세션 영역에 정보 생성
+HttpSession session = request.getSession();
+session.setAttribute("id", id);
+session.setAttribute("pwd", pwd);
+
+세션 삭제
+HttpSession session = request.getSession();
+session.invalidate();
+========================================
+* 자바스크립트로 보낼 경우
+<button type="button" onclick="formSubmit(); return false;">
+Submit</button>
+
+function formSubmit(){
+	//전송 방식
+	document.memberForm.method="post";
+	//전송 서블릿
+	document.memberForm.action="MemberJoin";
+	//전송
+	document.memberForm.submit();
+}
+========================================
