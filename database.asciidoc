@@ -1,0 +1,401 @@
+=========<테이블 생성 create>=========
+create table guestbook(
+	seq number(4) primary key,
+	id varchar2(30) not null,
+	name varchar2(30) not null,
+	message varchar2(300),
+	regDate date not null
+)
+create table 테이블명2 as select * from 테이블명
+	-> 테이블 복사 생성
+
+create table 테이블명2 
+as select * from 테이블명 where 조건
+	-> 조건에 맞는 값만 복사해서 테이블 생성
+
+create table emp_temp 
+as 
+select * from emp
+where 1<>1;
+	-> 테이블을 복사하지만 데이터는 복사하지 않음
+
+
+===============================
+
+=========<테이블 검색 select>=========
+select ( 필드명 ) from (테이블명)
+ex) select * from member;
+     select id,name from member;
+     select * from member where id='hong';
+
+select distinct 필드명 from 테이블명
+	- 중복 제거
+
+select (필드명) from (테이블명) order by (필드명)
+	- 오름차순 정렬(여러개 사용 시 필드명 asc)
+	- 내림차순은 order by 필드명 desc
+
+select (필드명 as 임시필드명) from (테이블명) order by (필드명)
+	- 다른 이름을 임시로 붙일 때
+
+select (필드명) from (테이블명) where 조건 and 조건
+select (필드명) from (테이블명) where 조건 or 조건
+select (필드명) from (테이블명) where 산술조건
+select (필드명) from (테이블명) where 비교조건
+
+select (필드명) from (테이블명) where 조건 in (필드값, 필드값...)
+	- 조건 중에 해당 값인 데이터 선택
+select (필드명) from (테이블명) where 조건 not in (필드값, 필드값...)
+	- 조건 중에 해당 값이 아닌 데이터 선택
+
+select 필드명 from 테이블명 where 조건 between 값 and 값
+	- 2000 이상 3000 이하의 데이터
+
+select 필드명 from 테이블명 where 조건 like '문자'
+	- 문자% : 길이 상관없이 해당 문자로 시작하는 문자열
+	- %문자% : 앞뒤 상관없이 해당 문자가 포함된 문자열
+	- select * from emp where ename like '%S%';
+	- _ : 언더바는 임의의 한글자를 뜻함
+
+select 필드명 from 테이블명 where 조건 is null / is not null
+	- 해당 조건이 null / not null 인 데이터 선택
+
+select (필드명) from (테이블명) where 조건
+union
+select (동일 필드명) from (테이블명) where 조건
+	- 필드명과 자료형이 같다면 테이블이 달라도 함께 검색하게 해줌 
+
+union all	: 중복 데이터가 포함 되는 상태로 검색
+minus	: 결과 값이 같은 데이터는 제외하고 검색
+intersect	: 결과 값이 같은 데이터만 검색
+
+
+select substr(필드명, 시작 위치, 몇 개) from 테이블명
+select replace('기본 문자', '바꾸고 싶은 문자', '바꿀 문자') from 테이블명
+select Lpad('문자' , 세팅할 길이 , '추가할 문자')
+        Rpad('문자' , 세팅할 길이 , '추가할 문자') from 테이블명
+
+select concat(붙일 문자1, 붙일 문자2) from 테이블명
+	- 붙일 문자1 || 붙일 문자2 가능
+
+select round(숫자, 반올림으로 표현할 소숫점자리) from 테이블명
+	- 마이너스 소숫점자리는 1의자리, 10의자리 등을 반올림
+	- select round(1234.5678, 2) from dual;
+	- select round(1234.5687, -1) from dual;
+
+select trunc(숫자, 버림으로 표현할 소숫점자리) from 테이블명
+	- 마이너스 소숫점자리는 1의자리, 10의자리 등을 버림
+
+select ceil(3.14), floor(3.14) from 테이블명
+	- ceil 은 올림 정수, floor 는 내림 정수
+
+select mod(나눠질 값, 나눌 값) from 테이블명
+	- 결과값은 나누고 남은 나머지값이 출력됨
+
+select sysdate from 테이블명
+	- sysdate = 오늘
+	- sysdate-1 = 어제
+	- sysdate+1 = 내일
+
+select add_months(sysdate, 3) from 테이블명
+	- 3개월 증가
+
+select months_between(날짜1, 날짜2) from 테이블명
+
+select next_day(sysdate, '요일') from 테이블명
+	- 돌아오는 요일에 해당하는 날짜 표시
+
+select last_day(sysdate) from 테이블명
+	- 해당 월의 마지막 날짜 표시
+
+select to_char(sysdate, 'yy/mm/dd hh:mi:ss am') from dual;
+select to_number('1,300','999,999') - to_number('1,500','999,999') from dual;
+
+to_char		- 숫자/날짜 데이터를 문자로 변환
+to_number	- 문자를 숫자로 변환
+to_date		- 문자를 날짜로 변환
+
+select nvl(필드명, 0) from 테이블명
+	- 해당 필드가 null 이면 0 으로 대체
+
+select nvl2(필드명, true값, false값) from 테이블명
+	- 해당 필드가 있으면 true, 없으면 false
+
+select decode(필드명, 필드값1, 반환값1, 필드값2, 반환값2... 기본값) from
+
+case 필드명
+when 필드값1 then 반환값1
+when 필드값2 then 반환값2...
+else 기본값 end
+from 테이블명
+
+select sum(필드명) from 테이블명 - 더하기
+select count(필드명) from 테이블명 - 데이터 갯수
+select max(필드명) from 테이블명 - 최댓값
+select min(필드명) from 테이블명 - 최솟값
+select avg(필드명) from 테이블명 - 평균값
+
+select 필드명, 필드명...
+from 테이블명
+where 전제조건
+group by 그룹화 할 필드명
+having 그룹화 조건
+order by 정렬 기준이 될 필드명
+
+group by 특수 함수
+	- rollup(필드명, 필드명...)
+	- cube(필드명, 필드명...) 
+	- grouping sets(필드명, 필드명...)
+
+** JOIN **
+
+inner join
+테이블끼리 연결하고 조건에 맞는 값을 출력
+	select 별명.필드명, 별명.필드명... 
+	from 테이블명1 별명, 테이블명2 별명
+	where 별명.필드명 = 별명.필드명
+
+natural join
+다른 데이터베이스에서도 사용할 수 있는 join 문법
+필드명 적을 때 공통 필드엔 별명을 쓰지 않는다.
+	ex)
+	select e.empno, deptno, d.dname
+	from emp e natural join dept d;
+
+join using
+기준으로 사용할 열을 명시하는 join 문법
+	ex)
+	from emp e join dept d using(deptno)
+
+
+outer join
+테이블 간 조인에서 null 이어도 강제로 출력
+왼쪽 외부 조인은 오른쪽에 (+)
+	- 왼쪽을 기준으로 오른쪽에 데이터 추가
+오른쪽 외부 조인은 왼쪽에 (+)
+	- 오른쪽을 기준으로 왼쪽에 데이터 추가
+
+	select 별명.필드명, 별명.필드명...
+	from 테이블명 별명, 테이블명 별명
+	where 별명.필드명 = 별명.필드명(+)
+
+	sql-99방식 ex)
+	select e1.empno, e1.ename, e1.mgr,
+        	e2.empno as mgr_empno,
+        	e2.ename as mgr_ename
+	from 
+	emp e1 left outer join emp e2 on (e1.mgr = e2.empno)
+	order by e1.empno;
+
+3개 이상인 경우
+from table1, table2, table3
+where table1.필드명 = table2.필드명
+	and table2.필드명 = table3.필드명
+
+
+서브 쿼리
+- 조건에 select 문을 넣는 경우
+ex) select * from emp 
+     where (select sal from emp where sal>1000)
+
+다중행 서브쿼리
+ - in, any, all, exists
+ex)	in (데이터가 하나라도 일치할 경우)
+	any (조건식이 하나라도 만족할 경우)
+	all (조건식이 전부 만족할 경우)
+	exists (조건의 결과가 존재할 경우)
+
+ - from에 서브쿼리 사용 시
+   별칭이 너무 길어질 경우 with 별칭 as 조건
+ex)
+with
+e10 as (select * from emp where deptno=10),
+d as (select * from dept)
+select e10.empno, e10.ename, e10.deptno, d.dname, d.loc
+from e10, d
+where e10.deptno=d.deptno;
+
+
+ *** 페이징 처리 ***
+select rownum, 별명.* 
+from 
+(select 필드명 
+from 테이블명 별명 
+order by 정렬 방식) 별명
+where rownum <=3;
+
+*** 시퀀스 생성 ***
+create sequence 시퀀스 이름
+increment by 증가 숫자
+start with 시작 숫자
+maxvalue 숫자 / nomaxvalue 최대 숫자
+minvalue 숫자 / nominvalue 최소 숫자
+nocycle / cycle 최댓값 도달 시 시작값으로 회귀 여부
+cache 숫자 / nocache 메모리에 미리 할당한 수 지정
+
+
+
+==============================
+
+=========<테이블 변경 alter>=========
+alter table 테이블명
+add 필드명 자료형
+
+alter table 테이블명
+rename column 현재 필드명 to 바꿀 필드명
+
+alter table 테이블명
+modify 필드명 자료형
+
+alter table 테이블명
+drop column 필드명
+===============================
+
+======<테이블 이름 변경 rename>======
+rename emp_alter to emp_rename;
+===============================
+
+=========<테이블 삭제 drop>=========
+drop table member;
+===============================
+
+====<테이블 데이터 전체삭제 turncate>====
+truncate table emp_rename;
+===============================
+
+
+=========<내용 삽입 insert>=========
+insert into member values(
+   'hong','123','홍길동'
+);
+
+insert
+into 테이블명 (필드명, 필드명, 필드명)
+values (값, 값, 값);
+
+insert 서브쿼리 사용 시
+	1. values 사용하지 않음
+	2. 열 개수 일치 시키기
+	3. 자료형 일치 시키기
+ex)
+insert into 테이블명 (필드명) select ~~~~
+
+
+===============================
+
+=========<내용 삭제 delete>=========
+delete from member where 필드명(ex name) ='aaaa';
+필드 중에 해당 값을 가진 레코드를 삭제
+===============================
+
+=========<내용 수정 update>=========
+update member set name='김첨지' where id='kim';
+
+update 테이블명 set 필드=값, 필드=값 where 조건
+===============================
+
+
+==========<특수>==========
+sysdate	- 현재 날짜, 시간
+	- select sysdate from 테이블명
+	- to_char(sysdate, 'yyyy-mm-dd hh:mi:ss')
+dual	- 가상 테이블
+
+to_char(데이터,'표현식')
+	- 해당 데이터를 어떻게 보여줄지 정함  
+	- to_char(regDate,'yyyy-mm-dd hh:mi:ss') as rDate
+	- 필드명이 바뀌기 때문에 as 로 별명을 만듦
+
+insert into guestbook values(
+	(select max(seq) from guestbook)+1
+)
+	-> 쿼리 안에 쿼리를 넣는 서브쿼리
+	-> 서브쿼리 사용 시 반드시 괄호로 묶음
+
+select nvl(max(seq),1) from guestbook
+select nvl(찾는 값,대체할 값) from guestbook
+	-> max(seq)가 null 이면 1 을 실행
+
+자바에서 like 를 쓰기 위한 방법
+1.	'%' || ? || '%'
+2.	"%"+?+"%"
+
+
+
+제약 조건 확인
+select * from user_constraints
+
+
+외래키(foreign key) 지정하기
+
+create table 테이블 이름(
+	필드명 constraint 제약조건 이름
+	references 참조 테이블(참조할 필드명)
+);
+	-> 제약조건 이름 없이도 가능
+
+데이터 삭제할 때 참조하고 있는 데이터도 함께 삭제하기
+constraint 조건 이름
+references 참조 테이블(참조 필드명)
+on delete cascade
+
+범위 제약 조건
+constraint 조건이름 check (범위조건)
+ex)
+constraint 조건이름 check ( length(login_pwd) >3  )
+
+===============================
+
+그 외
+	- commit : 생성, 삭제 등의 결과를 실제로 저장함
+	- rollback : 실행 전으로 돌아감
+		  commit 되면 롤백 안됨
+
+	- JDBC : Java DataBase Connectivity
+		- C:\oraclexe\app\oracle\product\11.2.0\server\jdbc\lib
+		- 프로젝트 프로퍼티 -> java build path -> add jars
+
+	- 오라클 서버 생성 시 
+		- Oracle Thin Driver 버전 설정
+		- add jar에서 다운 받은 알집 설정
+		- connection url -> jdbc:oracle:thin:@localhost:1521:xe
+
+	- 응집력(반복 코드의 함수화) 높게
+	   결합도(코드 수정 시 다른 함수가 받는 영향) 낮게
+
+
+
+데이터베이스 연동 코드
+
+try (Connection conn = 
+	DriverManager.getConnection("jdbc:oracle:thin:@localhost:1521:xe","system","1234");
+      Statement stmt = conn.createStatement();
+      ResultSet rs = stmt.executeQuery("");)
+{
+	Class.forName("oracle.jdbc.driver.OracleDriver");
+	while(rs.next()) {}
+} catch (Exception e) {
+	e.printStackTrace();
+}
+
+
+
+삽입
+stmt.executeQuery("insert into member values('"+id+"','"+pw+"','"+name+"');");
+	-> 쌍따옴표 홀따옴표 때문에 불편함이 존재
+	-> conn.prepareStatement(); 를 사용한다.
+
+PreparedStatement ps = null;
+ps = conn.prepareStatement("insert into member values(?,?,?,?,?)");
+//1부터 시작
+ps.setString(1, id);
+
+
+
+******* 삽입/삭제 후 검색으로 바꿀 때 ********
+ps = conn.prepareStatement("insert into member values(?,?,?,?,?)");
+위의 insert 를
+
+ps.close();
+ps = conn.prepareStatement("select * from member");
+닫아준 다음 select 로 바꿔야 한다.
