@@ -1,0 +1,245 @@
+JSP (java server page)
+	HTML 안에서 동작하는 자바 코드
+==============================
+<% java code %>
+	jsp 인 것을 명시해주는 것
+	자바 코드가 들어가는 영역
+==============================
+<%=변수명 %>
+	html 에서 자바에서 쓰는 변수를 print
+==============================
+
+* 파일 업로드 *
+
+<form 	name="fileForm" 
+	enctype="multipart/form-data" 
+	method="post" 
+	action="Upload">
+<input type="file" name="file1"><br>
+<input type="file" name="file2"><br>
+<input type="file" name="file3"><br>
+<button type="submit">전송</button>
+</form>
+
+enctype : 서버로 넘길때 인코딩 방식 설정
+multipart : 폼 데이터가 여러 개의 파트로 나누어져 있음
+각 부분은 해당 폼 입력요소와 연관되어 있다.
+form-data : multipart의 각 부분을 의미
+	  텍스트, 바이너리 모두 포함
+		request.setCharacterEncoding("utf-8");
+		System.out.println("path 확인 : "+getServletContext().getRealPath("/"+UPLOAD_DIRECTORY));
+		//file item 을 만들어주는 공장
+		DiskFileItemFactory factory = new DiskFileItemFactory();
+		ServletFileUpload upload = new ServletFileUpload(factory);
+		upload.setHeaderEncoding("utf-8");
+		
+		try {
+			List<FileItem> items = upload.parseRequest(request);
+			System.out.println("업로드 된 파일:"+items);
+			
+			// items 의 isFormField()는 폼 데이터인지 아닌지 확인한다.
+			// fileData 인 경우엔 false 가 온다.
+			for (FileItem fileItem : items) {
+				if(!fileItem.isFormField()) {
+					String fileName = fileItem.getName();		//파일명
+					System.out.println(fileName);
+					
+					File uploadFile = new File(getServletContext().getRealPath("/"+UPLOAD_DIRECTORY),fileName);
+					fileItem.write(uploadFile);
+				}
+			}
+			
+		} catch (FileUploadException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (Exception e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+
+
+
+
+*파일 다운로드*
+
+		System.out.println("download 서블릿");
+		DiskFileItemFactory factory = new DiskFileItemFactory();
+		String fileName = request.getParameter("file");
+		
+		if(fileName==null || fileName.isEmpty()) {
+			System.out.println("파일 이름 없음");
+			return;
+		}
+		
+		File file = new File(getServletContext().getRealPath("/")+DOWNLOAD_DIRECTORY, fileName);
+		String fileEncName = file.getName();
+		fileEncName = URLEncoder.encode(fileEncName,"utf-8");	//한글 깨짐 방지
+		System.out.println("file 객체에 담긴 내용 -> "+file);
+		System.out.println("get name -> "+file.getName());
+		if(!file.exists()) {	// 서버에 해당 파일이 없을 경우
+			System.out.println("서버에 해당 파일 없음");
+			return;
+		}
+		//파일에 맞는 mime 타입으로 contentType을 설정해줌
+		response.setContentType(getServletContext().getMimeType(file.getName()));
+		
+		// 파일 첨부를 위한 http 프로토콜의 header 설정
+		response.setHeader("Content-Disposition", "attachment;filename=\""+fileEncName+"\"");
+		response.setContentLength((int)file.length());
+		
+		
+		//------------------ 파일 입출력
+		// try 괄호 속에 넣은 애들은 auto close 기능이 있을 경우 close 됨
+		try(FileInputStream inputStream = new FileInputStream(file);
+			OutputStream outputStream = response.getOutputStream()){
+			byte[] buffer = new byte[4096];
+			int bytesRead;
+			
+			//파일 끝까지 읽기 (다 읽으면 -1)
+			while( (bytesRead=inputStream.read(buffer)) != -1 ) {
+				outputStream.write(buffer,0,bytesRead);	//버퍼크기, 시작, 끝
+			}
+		}
+
+==============================
+getInitParameter("서블릿 이름");
+	<init-param>
+	<param-name>password</param-name>
+	<param-value>1234</param-value>
+	</init-param>
+ex) String pw = getInitParameter("password");
+
+
+getRequestDispatcher("searchPopup.jsp?filePath=yes");
+
+<filePath>
+jsp:include 에 들어간 jsp에 연결하는지 여부 확인
+==============================
+
+<load-on-startup>
+	서버 시작 시 서블릿 객체 생성
+==============================
+ServletConfig
+	web.xml 에 설정된 정보를 처리하는 객체
+	서블릿당 하나씩 생성됨
+	init() 에 인자로 전달됨
+==============================
+서블릿의 멤버변수는 동일 서블릿을 실행하는 모든
+클라이언트가 공유한다.
+
+서블릿의 지역변수는 각 클라이언트마다 독자적으로
+생성하여 사용된다.
+==============================
+상태정보 저장
+	- 클라이언트 : cookie
+	- 서버 : servletContext, httpSession, httpServletRequest
+
+유지 기간 분류
+	- 웹 어플 단위 : servletContext
+	- 클라이언트 단위 : cookie, httpSession
+	- 요청 단위 : request
+==============================
+<context-param> 태그의 용도
+서비스 시작과 동시에 생성되는 ServletContext 객체에
+환경 설정 파일들에 대한 정보를 변수로 전달
+==============================
+Listener
+기능이 구현된 메소드를 가진 객체
+	- 버튼 : 이벤트 객체
+	- 클릭 : 이벤트 발생
+
+http 객체 서버 프로그램의 이벤트 객체
+	- ServletContext
+	- HttpSession
+	- HttpServletRequest
+==============================
+filter
+서블릿 전반에 영향을 줄 수 있음
+Filter interface 를 implements 해야 사용할 수 있음
+==============================
+EL (Expression Language)
+	- 스크립트릿을 줄이기 위해 사용하는 요소
+	- 표현 언어
+${.....}
+
+${param.파라미터명} 을 통해 값 주고받기 가능
+${empty ""} -> 비어있으면 true
+${requestScope} -> request의 데이터 저장되어있음
+${sessionScope} -> session의 데이터 저장되어있음
+${applicationScope} -> servlet(app)의 데이터 저장
+${cookie} -> 쿠키 데이터 저장되어있음
+${initParam} ->초기값 저장되어있음
+
+el 사용 시 null 은 무시해주지만 그 외는 무시하지 않음
+ex) 리스트는 get 으로 가져올 때 범위를 넘어서면 에러
+==============================
+JSTL (Java Server Pages Standard Tag Library)
+
+::::::::::::::::::::::::::::::::::  c:set  ::::::::::::::::::::::::::::::::::  
+<c:set	value="변수 값 지정, el 이나 표현식도 가능"
+	var="변수 이름 지정"
+	scope="page|request|session|application" />
+
+ex) <c:set var="num1" value="10" scope="page" />
+
+<c:set 	value="변수 값 지정" 
+	target="setter메서드 호출할 자바 객체"
+	property="값을 변경할 멤버 변수"/>
+
+ex) <c:set target="${vo}" property="name" value="hong" />
+
+::::::::::::::::::::::::::::::::::  c:remove  :::::::::::::::::::::::::::::::::: 
+<c:remove var="지울 변수 이름">
+
+::::::::::::::::::::::::::::::::::  c:catch  ::::::::::::::::::::::::::::::::::
+<c:catch var="e">
+	실행문
+</c:catch>
+try-catch 의 catch 부분과 동일
+c:if test="${ !empty catch 의 매개변수명 }"
+
+::::::::::::::::::::::::::::::::::  c:if  ::::::::::::::::::::::::::::::::::
+<c:if test="${num1<num2 }">
+	${num1 }이 ${num2 }보다 큽니다
+</c:if>
+::::::::::::::::::::::::::::::::::  c:choose  ::::::::::::::::::::::::::::::::::
+<c:choose>
+	<c:when test="${num1>num2 }">
+		${num1 }이 ${num2 }보다 큽니다
+	</c:when>
+	<c:when test="${num1<num2 }">
+		${num2 }가 ${num1 }보다 큽니다
+	</c:when>
+	<c:otherwise>
+		어느쪽도 아닙니다
+	</c:otherwise>
+</c:choose>
+
+::::::::::::::::::::::::::::::::::  c:forEach  ::::::::::::::::::::::::::::::::::
+<c:set var="list" value="<%=bookList %>"/>
+
+<c:forEach items="${list}" var="item">
+	${item.title} / ${item.author} / ${item.publisher}<br>
+</c:forEach>
+
+<c:forEach var="i" begin="2" end="9">
+	<c:forEach var="j" begin="1" end="9">
+		${i}*${j}=${i*j}<br>
+	</c:forEach>
+</c:forEach>
+::::::::::::::::::::::::::::::::::  c:forTokens  ::::::::::::::::::::::::::::::::::
+<c:forTokens
+	items="소설,역사,인문" 
+	delims="," var="token">
+	${token}
+</c:forTokens>
+::::::::::::::::::::::::::::::::::  c:redirect  ::::::::::::::::::::::::::::::::::
+<c:redirect url="A04_Catch.jsp">
+::::::::::::::::::::::::::::::::::  c:import  ::::::::::::::::::::::::::::::::::
+<c:import url="/jstl_exam/exam05.jsp" var="url" />
+
+::::::::::::::::::::::::::::::::::  fmt:formatDate  ::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::  fmt:formatNumber  ::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::  fmt:parseNumber  ::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::  fmt:parseDate  ::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::  fmt:timeZone  ::::::::::::::::::::::::::::::::::
