@@ -1,0 +1,59 @@
+- MVC 패턴 -
+model, view, controller
+	- 결합도 최소화를 통한 개발 효율 증가
+
+- view -
+클라이언트가 보는 화면 (html, css, jsp)
+
+- controller -
+view와 model을 연결 (jsp, servlet)
+클라이언트가 보낸 파라미터(주소)를 받아 모델에 전달
+
+- model -
+service (service),
+db (dao - data access object) 처리 담당 (일반 java)
+로직 처리 및 db 쿼리 처리
+
+- 일반 java -
+pojo (plain old java object) 라고 부르고, 순수자바.
+
+- 3계층 아키텍처 -
+1. presentation
+	- front-end 에 해당
+	- view 와 비즈니스 계층에 전달기능만 있음
+2. business
+	- model 이지만 서비스만 처리함
+3. persistent
+	- DB 에 대한 내용을 처리함
+
+
+- mvc 진행 순서 -
+index.jsp -> insertform.jsp -> frontController ->
+insertController-> MemberService -> memberDAO ->
+DB 쿼리 실행 -> 스택구조 귀환 -> insertController ->
+memberInsertOutput.jsp
+
+
+
+- 각 부분 별 중요 내용 -
+
+FrontController
+	- 서블릿 상속
+	- HashMap<String(url주소), Controller> 생성
+	- service 에서 요청 주소 substring 하기
+	- subController 변수에 map value 연결
+
+MemberInsertController
+	- Controller 상속
+	- MemberService 에 memberVO 보내기
+	- 결과창으로 forward 시키기
+
+MemberService
+	- dao에 memberVO 보내기
+	- 싱글톤
+
+MemberDAO
+	- Connection 연결
+	- DB 에 쿼리 보내기
+	- close 처리
+	- 싱글톤
